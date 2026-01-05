@@ -20,14 +20,14 @@ class DatabaseService {
 
     return await openDatabase(
       path, 
-      version: 2, 
+      version: 3, 
       onCreate: _createDB,
       onUpgrade: (db, oldVersion, newVersion) async{
-        if(oldVersion < 2){
+        if(oldVersion < 3){
           await db.execute('''
           CREATE TABLE transaction_history ( 
             transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT NOT NULL UNIQUE,
+            username TEXT NOT NULL,
             transaction_type TEXT NOT NULL,
             amount INTEGER NOT NULL DEFAULT 0,
             description TEXT NOT NULL,

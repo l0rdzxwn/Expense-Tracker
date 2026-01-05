@@ -1,7 +1,13 @@
+import 'package:expense_tracker/services/AccountServices.dart';
 import 'package:flutter/material.dart';
+import 'package:expense_tracker/services/TransactionServices.dart';
 
 class TransactionPage extends StatefulWidget {
-  const TransactionPage({super.key});
+
+  String user;
+  int balance;
+  VoidCallback onSaved;
+  TransactionPage({super.key,required this.user, required this.balance, required this.onSaved});
 
   @override
   State<TransactionPage> createState() => _TransactionPageState();
@@ -78,9 +84,19 @@ class _TransactionPageState extends State<TransactionPage> {
               width: double.infinity,
               height: 55,
               child: FilledButton(
-                onPressed: () {
-                  // Logic to save data would go here
-                  Navigator.pop(context); // Go back to home
+                onPressed: () async{
+                  String? type;
+                  if(_selectedType == 1){
+                    type = 'Expense';
+                  }else{
+                    type = 'Income';
+                  }
+                  TransactionServices.insertTransaction(widget.user, type, int.parse(_amountController.text), _descController.text, widget.balance);
+                  widget.onSaved();
+                  print("Balance refreshed...");
+                  if(context.mounted){
+                    Navigator.pop(context);
+                  }
                 },
                 child: const Text("Save Transaction", style: TextStyle(fontSize: 18)),
               ),

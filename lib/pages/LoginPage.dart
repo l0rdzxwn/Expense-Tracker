@@ -59,10 +59,11 @@ class LoginPage extends StatelessWidget {
               child: FilledButton(
                 onPressed: () async{
                   bool isVerified = await  AccountServices.verifyCredentials(userField.text,passField.text);
+                  int balance = await AccountServices.getBalance(userField.text);
                   if(isVerified){
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (context) => HomePage(username:username)),
+                      MaterialPageRoute(builder: (context) => HomePage(username:userField.text)),
                     );
                   }else{
                     ScaffoldMessenger.of(context).showSnackBar(

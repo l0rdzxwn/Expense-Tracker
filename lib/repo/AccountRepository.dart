@@ -21,4 +21,22 @@ static Future<bool> findAcc(Account acc) async{
     }
 }
 
+static Future<int> getBalance(Account acc) async{
+  int balance = 0;
+  final db = await DatabaseService.instance.database;
+  final List<Map<String,dynamic>> res = await db.query(
+    tblName,
+    columns: DatabaseFields.fieldNames,
+    where: '${DatabaseFields.username} = ?',
+    whereArgs: [acc.username]
+  );
+
+  if(res.isNotEmpty){
+    balance = res.first['balance'] as int;
+  }
+  return balance;
+}
+
+
+
 }

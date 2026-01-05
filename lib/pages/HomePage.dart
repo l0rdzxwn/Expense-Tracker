@@ -1,11 +1,26 @@
+import 'package:expense_tracker/model/Account.dart';
 import 'package:expense_tracker/pages/HistoryPage.dart';
 import 'package:expense_tracker/pages/TransactionPage.dart';
 import 'package:flutter/material.dart';
+import 'package:expense_tracker/services/AccountServices.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   
-  String? username;
+  final String username;
   HomePage({super.key,required this.username});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  late Future<int> _balance;
+
+  @override
+  void initState() {
+    super.initState();
+    _balance = AccountServices.getBalance(widget.username);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,54 +30,71 @@ class HomePage extends StatelessWidget {
         centerTitle: true,
         backgroundColor: Colors.transparent,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Balance Card
-            const Text(
-              "Current Balance",
-              style: TextStyle(fontSize: 16, color: Colors.grey),
+      body: FutureBuilder(
+        future: _balance,
+        builder: (context, snapshot) {
+          int balance = snapshot.data ?? 0;
+          return Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Balance Card
+                const Text(
+                  "Current Balance",
+                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  "\$ $balance",
+                  style: TextStyle(
+                    fontSize: 48,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 60),
+          
+                // Navigation Buttons
+                _MenuButton(
+                  icon: Icons.add,
+                  label: "Add Transaction",
+                  color: Colors.black87,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => TransactionPage(
+                          user:widget.username,
+                          balance:balance,
+                          onSaved: (){
+                            setState(() {
+                              _balance = AccountServices.getBalance(widget.username);
+                            });
+                          }
+                        )
+                      ),
+                    );
+                  
+                    
+                  },
+                ),
+                const SizedBox(height: 20),
+                _MenuButton(
+                  icon: Icons.history,
+                  label: "View History",
+                  color: Colors.teal,
+                  isOutlined: true,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const HistoryPage()),
+                    );
+                  },
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
-            const Text(
-              "\$ 4,250.00",
-              style: TextStyle(
-                fontSize: 48,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 60),
-
-            // Navigation Buttons
-            _MenuButton(
-              icon: Icons.add,
-              label: "Add Transaction",
-              color: Colors.black87,
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const TransactionPage()),
-                );
-              },
-            ),
-            const SizedBox(height: 20),
-            _MenuButton(
-              icon: Icons.history,
-              label: "View History",
-              color: Colors.teal,
-              isOutlined: true,
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const HistoryPage()),
-                );
-              },
-            ),
-          ],
-        ),
+          );
+        }
       ),
     );
   }
