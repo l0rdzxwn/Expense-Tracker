@@ -1,4 +1,9 @@
 
+import 'dart:ffi';
+
+import 'package:expense_tracker/services/AccountServices.dart';
+import 'package:expense_tracker/services/TransactionServices.dart';
+
 final String transactionTbl = 'transaction_history';
 
 class TransactionDatabaseFields{
@@ -13,15 +18,31 @@ class TransactionDatabaseFields{
 }
 
 class TransactionLog {
-  final String username;
-  final String transaction_type;
-  final int amount;
-  final String description;
+  String username;
+  String transaction_type;
+  int amount;
+  String description;
 
-  const TransactionLog({
+  TransactionLog({
     required this.username,
     required this.transaction_type,
     required this.amount,
     required this.description
   });
+
+  static Future<List<TransactionLog>> fetchTransaction(String user) async{
+    List<TransactionLog> transactions = [];
+    List<Map<String,dynamic>> res = await TransactionServices.fetchTransactions(user);
+    for(var row in res){
+      transactions.add(
+        TransactionLog(
+          username: row['username'] as String, 
+          transaction_type: row['transaction_type'] as String, 
+          amount: row['amount'] as int, 
+          description: row['description'] as String
+        )
+      );
+    }
+      return transactions;
+  }
 }

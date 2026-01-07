@@ -1,5 +1,6 @@
 import 'package:expense_tracker/model/TransactionLog.dart';
 import 'package:expense_tracker/services/DatabaseService.dart';
+import 'package:sqflite/sqflite.dart';
 
 class TransactionRepository {
 
@@ -32,4 +33,14 @@ class TransactionRepository {
     ''', [user]
     );
   } 
+
+  static Future<List<Map<String,dynamic>>> fetchTransaction(TransactionLog transaction) async{
+    final db = await DatabaseService.instance.database;  
+    return await db.query(
+      transactionTbl,
+      where: 'username = ?',
+      whereArgs: [transaction.username],
+      orderBy: 'transaction_id DESC'
+    );
+  }
 }

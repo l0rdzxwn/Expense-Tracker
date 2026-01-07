@@ -87,7 +87,7 @@ class _HomePageState extends State<HomePage> {
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const HistoryPage()),
+                      MaterialPageRoute(builder: (context) => HistoryPage(username:widget.username)),
                     );
                   },
                 ),
